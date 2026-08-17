@@ -79,6 +79,13 @@ type JsonObject = {
 
 A club team can have multiple entries in one season when it participates in a league, a cup, or multiple competition phases. Use both `id` and `competitionId` rather than assuming one row per display name.
 
+`NbbTeamCompetition` extends this model with:
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `competitionName` | `string` | Resolved competition label |
+| `isCup` | `boolean` | Inferred from team type or competition name |
+
 ## `NbbCompetition`
 
 | Field | Type | Description |
@@ -152,7 +159,7 @@ type NbbStandingsHistory = {
 };
 ```
 
-Each `positions[index]` corresponds to `dates[index]`. NBB-Stats intentionally does not scrape the expensive HTML standings-history graph. The application must prepare or persist these snapshots from its own data pipeline.
+Each `positions[index]` corresponds to `dates[index]`. `standingsWithHistory()` prepares these snapshots from cached game JSON and aligns the final frame with the official standings. NBB-Stats never scrapes the expensive HTML standings-history graph.
 
 ## Cup models
 
@@ -188,6 +195,7 @@ type ClubSyncReport = {
     clubs?: number;
     games?: number;
     teams?: number;
+    teamHistory?: number;
     competitions?: number;
     locations?: number;
   };

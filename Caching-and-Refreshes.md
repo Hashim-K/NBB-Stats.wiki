@@ -139,7 +139,7 @@ The lock value is a random token. It is deleted only when the deleting process s
 
 ## The shared upstream queue
 
-All URLs for the same base host share a queue. The queue atomically stores the next available request-start time:
+All fetchers with the same `queueKey` share a queue. By default this coordinates both the compact API and all-season overview hosts because they are backed by the same source server. The queue atomically stores the next available request-start time:
 
 ```text
 request A starts ── 15s minimum ── request B starts ── 15s minimum ── request C starts
@@ -169,7 +169,7 @@ During failures:
 const report = await nbb.syncClub();
 ```
 
-Sequential execution intentionally leaves queue room for other source users. A fully cold five-resource synchronization takes at least about one minute at the default interval; a warm synchronization can complete entirely from cache.
+Sequential execution intentionally leaves queue room for other source users. A fully cold six-resource synchronization takes at least about 75 seconds at the default interval; a warm synchronization can complete entirely from cache.
 
 Schedule it after source imports rather than on every page request. See [Scheduling and Deployment](Scheduling-and-Deployment).
 

@@ -42,7 +42,7 @@ try {
 }
 ```
 
-`syncClub()` uses `wait` by default and processes resources sequentially. Re-running within the same freshness window is a cache hit and does not resend source requests.
+`syncClub()` uses `wait` by default and processes clubs, games, teams, the all-season team overview, competitions, and locations sequentially. Re-running within the same freshness window is a cache hit and does not resend source requests.
 
 ## Cron
 
@@ -158,7 +158,7 @@ const nbb = new NBBStats({
 
 Every replica must use:
 
-- the same source base host;
+- the same API/history base URLs and `queueKey`;
 - the same cache database;
 - the same Redis prefix or SQL table;
 - the same traffic interval policy.

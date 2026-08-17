@@ -1,6 +1,6 @@
 # NBB-Stats Wiki
 
-NBB-Stats is a server-side TypeScript/JavaScript client and optional React component kit for the documented [NBB Database JSON feeds](https://db.basketball.nl/help/koppelingen/json).
+NBB-Stats is a server-side TypeScript/JavaScript client and optional React component kit for compact NBB Database JSON responses.
 
 Configure a club once, then retrieve games, teams, competitions, standings, locations, clubs, and game statistics through a persistent, shared cache:
 
@@ -15,13 +15,15 @@ const nbb = new NBBStats({
 const games = await nbb.games();
 const teams = await nbb.teams();
 const standings = await nbb.standings(4180);
+const history = await nbb.teamHistory();
 ```
 
 ## Why this library exists
 
 The NBB Database is maintained on a shared server. A normal website visit can fan out into many source requests, and search crawlers can multiply that traffic dramatically. NBB-Stats makes responsible behavior the default:
 
-- only the documented JSON feeds are requested;
+- only compact JSON responses are requested; automatic HTML retrieval is forbidden;
+- the API and all-season overview hosts share one upstream queue;
 - upstream request starts are separated by at least 15 seconds;
 - identical requests are cached and coalesced;
 - SQLite, PostgreSQL, MySQL, and Redis can coordinate multiple processes;

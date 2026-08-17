@@ -56,7 +56,7 @@ docs/
 
 Every contribution must preserve these rules:
 
-- Use only documented JSON feeds.
+- Use compact documented feeds or an explicitly reviewed JSON-output endpoint.
 - Never add automatic retrieval of HTML pages.
 - Keep at least 15 seconds between public-source request starts by default.
 - Preserve cross-process queue and refresh-lock atomicity.
@@ -83,7 +83,7 @@ Do not silently invent required IDs or convert a missing required identifier to 
 
 New source-facing methods should:
 
-1. map to a documented JSON script;
+1. map to a compact JSON script or an explicitly reviewed JSON-output endpoint;
 2. validate positive identifiers;
 3. use `CachedJsonFetcher.json()` through the client;
 4. apply a season-aware policy;

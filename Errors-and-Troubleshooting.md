@@ -133,7 +133,7 @@ Verify every replica uses exactly the same:
 - cache database;
 - SQL table or Redis prefix;
 - SQLite file when on one host;
-- source base host.
+- API/history base URLs and `queueKey`.
 
 Separate backends mean separate queues.
 

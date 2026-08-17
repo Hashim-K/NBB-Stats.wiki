@@ -242,11 +242,11 @@ Features:
 - responsive SVG view box;
 - automatic chart height based on team count.
 
-The client does not scrape the source HTML graph. Build these snapshots from data your application has already stored.
+The client does not scrape the source HTML graph. Use `standingsWithHistory()` to create these snapshots from cached JSON, or pass data prepared by your own pipeline.
 
 ## `CupBracket`
 
-Prepare stages with `groupCupStages()` or construct `NbbCupStage[]` directly:
+Prepare stages with `cupTournament()`, `groupCupStages()`, or construct `NbbCupStage[]` directly:
 
 ```tsx
 <CupBracket

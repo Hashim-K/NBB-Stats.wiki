@@ -85,6 +85,8 @@ const standings = await nbb.standings(4180);
 const teamGames = await nbb.teamGames(251, {
   season: "2017-2018",
 });
+const allTeamSeasons = await nbb.teamHistory();
+const tableWithGraph = await nbb.standingsWithHistory(4180);
 ```
 
 `game()` first checks the cached current club schedule. It only requests the game-specific JSON endpoint if that game is not already available there.

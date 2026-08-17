@@ -22,13 +22,13 @@ flowchart LR
 
 ## Layer 1: `NBBStats`
 
-The client provides domain-oriented methods such as `games()`, `teams()`, `standings()`, and `syncClub()`.
+The client provides domain-oriented methods such as `games()`, `teams()`, `teamHistory()`, `standingsWithHistory()`, `cupTournament()`, and `syncClub()`.
 
 It is responsible for:
 
 - validating positive resource IDs;
 - selecting the configured club and season;
-- translating option names into documented JSON query parameters;
+- translating option names into compact JSON query parameters;
 - applying current-season or historical freshness policy;
 - parsing source JSON into normalized models;
 - exposing the selected cache backend for lifecycle management.
@@ -48,11 +48,19 @@ The fetcher owns traffic safety and source resilience:
 7. A backend queue reserves one source request start at a time.
 8. The response is stored as a versioned cache envelope.
 
-The default base URL is:
+The default compact-feed base URL is:
 
 ```text
 https://api.basketballstats.nl/db/json/
 ```
+
+The all-season team history method uses the overview's explicit JSON output:
+
+```text
+https://www.basketballstats.nl/db/overzicht/teamsperclub.pl?_output=JSON
+```
+
+Both fetchers use the same `basketballstats.nl` queue key by default, so requests to different hostnames still remain at least 15 seconds apart.
 
 Only HTTPS base URLs are accepted, except localhost addresses used in tests.
 

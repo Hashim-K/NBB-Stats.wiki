@@ -24,6 +24,8 @@ const nbb = new NBBStats({
 | `sqlite` | `SqliteCacheOptions` | default SQLite settings | Configures the default SQLite backend when `cache` is not supplied |
 | `refreshSchedule` | `RefreshSchedule` | Amsterdam source-aware defaults | Controls the boundaries after which current entries become refreshable |
 | `baseUrl` | `string` | `https://api.basketballstats.nl/db/json/` | JSON feed base URL; primarily useful for tests or a compatible proxy |
+| `historyBaseUrl` | `string` | `https://www.basketballstats.nl/db/overzicht/` | Base for the all-season `_output=JSON` team overview |
+| `queueKey` | `string` | `basketballstats.nl` | Shared coordinator key covering API and history hosts |
 | `fetch` | `typeof globalThis.fetch` | global `fetch` | Custom fetch implementation, commonly used for tests and observability |
 | `minRequestIntervalMs` | `number` | `15000` | Minimum time between upstream request starts across a shared backend |
 | `maxQueueWaitMs` | `number` | `120000` | Maximum time a request may wait to reserve an upstream slot |
@@ -187,7 +189,16 @@ const nbb = new NBBStats({
 });
 ```
 
-Changing `baseUrl` also creates a separate shared queue key, because queues are scoped by source host.
+The compact API and all-season overview use the same `queueKey` by default because both hosts are backed by the same upstream server. When testing against a compatible local service, set both base URLs while keeping a shared queue:
+
+```ts
+const nbb = new NBBStats({
+  clubId: 57,
+  baseUrl: "http://localhost:8787/db/json/",
+  historyBaseUrl: "http://localhost:8787/db/overzicht/",
+  queueKey: "local-test",
+});
+```
 
 ## Runtime properties
 

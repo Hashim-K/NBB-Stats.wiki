@@ -143,6 +143,34 @@ Returns normalized `NbbTeam[]` from `team.pl`. The parser filters the response t
 | `updatedAfter` | `string` | `date` |
 | `refresh` | `RefreshMode` | local cache policy |
 
+### `teamHistory(options?)`
+
+```ts
+const history = await nbb.teamHistory({
+  seasons: ["2026-2027", "2017-2018"],
+});
+```
+
+Returns every known team, season, and competition mapping for a club from one cached `_output=JSON` overview request. `seasons` filters the aggregate locally and does not create additional source requests.
+
+`TeamHistoryOptions` fields:
+
+| Field | Type | Behavior |
+| --- | --- | --- |
+| `clubId` | `number` | Defaults to the configured club |
+| `seasons` | `string[]` | Optional local filter |
+| `refresh` | `RefreshMode` | Cache policy for the aggregate request |
+
+### `teamCompetitions(teamId, options?)`
+
+```ts
+const competitions = await nbb.teamCompetitions(251, {
+  season: "2017-2018",
+});
+```
+
+Combines team registrations with competition metadata. It preserves separate league, cup, first-half, and second-half registrations and adds `competitionName` and `isCup`.
+
 ## Competition methods
 
 ### `competitions(options?)`
@@ -186,6 +214,37 @@ const standings = await nbb.standingsWithRecords(4180);
 Combines the compact standings JSON with competition games to populate wins, losses, and draws. This is explicit because a cold call can require two distinct queued source requests.
 
 Completed games are counted by comparing final scores. Tied scores increment `draws` for both teams.
+
+### `standingsWithHistory(competitionId, options?)`
+
+```ts
+const standings = await nbb.standingsWithHistory(4180, {
+  season: "2026-2027",
+});
+```
+
+Returns W-L-D plus `history` position snapshots derived from competition-game JSON. The final frame is aligned with the official standings JSON. No HTML graph request is made.
+
+### `cupTournament(teamId, options?)`
+
+```ts
+const stages = await nbb.cupTournament(251, {
+  season: "2017-2018",
+});
+```
+
+Discovers the selected team's cup registrations, follows advancing teams into subsequent registered competitions, and returns every available stage through the final—even after the selected team loses.
+
+`CupTournamentOptions` adds:
+
+| Field | Type | Default | Behavior |
+| --- | --- | --- | --- |
+| `clubId` | `number` | configured club | Club owning the selected team |
+| `season` | `string` | current season | Tournament season |
+| `competitionIds` | `number[]` | discovered | Optional known seed registrations |
+| `maxPasses` | `number` | `12` | Traversal safety bound |
+| `maxCompetitions` | `number` | `64` | Competition discovery safety bound |
+| `refresh` | `RefreshMode` | `background` | Applied to every cache lookup |
 
 ## Location methods
 
@@ -271,8 +330,9 @@ Warms these resources sequentially:
 1. clubs;
 2. configured club games;
 3. configured club teams;
-4. configured club competitions;
-5. home and away locations.
+4. all-season team history;
+5. configured club competitions;
+6. home and away locations.
 
 The default refresh mode is `wait`. Each resource failure is captured in `report.errors`, so one failure does not prevent later resources from being attempted.
 

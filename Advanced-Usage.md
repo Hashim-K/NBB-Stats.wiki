@@ -30,6 +30,7 @@ import {
   parseGames,
   parseLocations,
   parseStandings,
+  parseTeamHistory,
   parseTeams,
 } from "nbb-stats";
 ```
@@ -57,6 +58,10 @@ parseStandings(
   competitionId: number,
   fallbackSeason: string,
 ): NbbStandings;
+parseTeamHistory(
+  payload: unknown,
+  clubId: number,
+): NbbTeam[];
 parseLocations(payload: unknown): NbbLocation[];
 ```
 
@@ -100,6 +105,18 @@ for (const entry of entries) {
 ```
 
 ## Build cup stages
+
+For a complete tournament, use the high-level traversal:
+
+```ts
+const stages = await nbb.cupTournament(251, {
+  season: "2017-2018",
+});
+```
+
+It follows the registrations of advancing teams through later stages, so the result continues through the final after the selected team is eliminated. Requests are intentionally performed in source-friendly sequence and remain bounded by `maxPasses` and `maxCompetitions`.
+
+For already-fetched data, the pure `groupCupStages()` helper remains available:
 
 Fetch the relevant cup competitions and pass their already-fetched games to `groupCupStages()`:
 
@@ -145,29 +162,17 @@ Unknown competition names remain a separate knockout stage. Games are deduplicat
 
 ## Standings history snapshots
 
-`StandingsHistoryChart` accepts position snapshots, but NBB-Stats intentionally does not request the source's expensive HTML history graph.
-
-A typical application pipeline is:
-
-1. After each source import, request the current JSON standings once.
-2. Persist the date and each `teamId → position` value.
-3. Build parallel arrays for the requested competition and season.
-4. Pass them to the chart.
+`standingsWithHistory()` creates chart-ready position snapshots from cached standings and game JSON:
 
 ```ts
-const history = {
-  dates: snapshots.map((snapshot) => snapshot.date),
-  series: teamIds.map((teamId) => ({
-    teamId,
-    name: teamNames.get(teamId) ?? String(teamId),
-    positions: snapshots.map(
-      (snapshot) => snapshot.positions.get(teamId) ?? 0,
-    ),
-  })),
-};
+const standings = await nbb.standingsWithHistory(4180, {
+  season: "2026-2027",
+});
+
+const history = standings.history;
 ```
 
-Ensure every series contains one valid table position for every date. Do not use zero as a position in production chart data; handle missing teams according to the competition's rules.
+The pure `buildStandingsHistory(games, entries)` helper is also exported for already-normalized data. It groups completed games by Amsterdam game weekend, derives interim positions, and uses official positions for the final frame. It never requests HTML.
 
 ## Standalone schedule helpers
 
@@ -180,6 +185,8 @@ import {
   inferSeason,
   isHistoricalSeason,
   nextRefreshAt,
+  previousSeason,
+  seasonRange,
   zonedDateTimeToUtc,
 } from "nbb-stats";
 ```
@@ -198,6 +205,9 @@ nextRefreshAt(new Date("2026-08-22T12:00:00Z"));
 
 amsterdamDateTimeToIso("2026-08-14 20:30:00.000");
 // "2026-08-14T18:30:00.000Z"
+
+seasonRange("2026-2027", 3);
+// ["2026-2027", "2025-2026", "2024-2025"]
 ```
 
 ## Crawler detection helpers

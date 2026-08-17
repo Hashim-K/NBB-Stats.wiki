@@ -6,7 +6,7 @@ The NBB Database runs on shared infrastructure. Search engines and AI crawlers c
 
 ## The required deployment rules
 
-1. Use the documented JSON feeds only.
+1. Use compact JSON responses only; never retrieve expensive HTML pages automatically.
 2. Keep at least 15 seconds between upstream request starts.
 3. Persistently cache responses.
 4. Share one queue backend across every source-capable process.
@@ -136,7 +136,7 @@ if (report.errors.length) {
 }
 ```
 
-This covers clubs, the configured club schedule, teams, competitions, and home/away locations. Niche historical team or competition routes can remain navigation-driven; once fetched by a real user, their historical entries are retained indefinitely.
+This covers clubs, the configured club schedule, teams, the single-request all-season team overview, competitions, and home/away locations. Niche game and competition routes can remain navigation-driven; once fetched by a real user, historical entries are retained indefinitely.
 
 ## Avoid browser-side source access
 
