@@ -1,0 +1,1 @@
+NBB-Stats is independent and community-maintained. Use the source responsibly: JSON only, persistent caching, and at least 15 seconds between upstream request starts. · [npm](https://www.npmjs.com/package/nbb-stats) · [GitHub](https://github.com/Hashim-K/NBB-Stats) · [Report an issue](https://github.com/Hashim-K/NBB-Stats/issues)
